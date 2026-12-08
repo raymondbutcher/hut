@@ -58,10 +58,42 @@ func (cmd terraformCommand) Subcommand() string {
 	return ""
 }
 
+// moduleSubcommands are the Terraform subcommands that work with the module
+// and its backend, so they need -chdir and TF_DATA_DIR.
+var moduleSubcommands = map[string]bool{
+	"apply":        true,
+	"console":      true,
+	"destroy":      true,
+	"force-unlock": true,
+	"get":          true,
+	"graph":        true,
+	"import":       true,
+	"init":         true,
+	"output":       true,
+	"plan":         true,
+	"providers":    true,
+	"refresh":      true,
+	"show":         true,
+	"state":        true,
+	"taint":        true,
+	"untaint":      true,
+	"validate":     true,
+}
+
+// varFileSubcommands are the Terraform subcommands that accept -var-file.
+var varFileSubcommands = map[string]bool{
+	"apply":   true,
+	"console": true,
+	"destroy": true,
+	"import":  true,
+	"plan":    true,
+	"refresh": true,
+}
+
 func (cmd *terraformCommand) Update(module fs.FS, cwd string) error {
-	// Skip for most subcommands.
+	// Skip for subcommands that don't use the module or its backend.
 	subcommand := cmd.Subcommand()
-	if subcommand != "init" && subcommand != "plan" && subcommand != "apply" {
+	if !moduleSubcommands[subcommand] {
 		return nil
 	}
 
@@ -105,7 +137,7 @@ func (cmd *terraformCommand) Update(module fs.FS, cwd string) error {
 
 	// Automatically use var files in the current directory and parent directories
 	// up to and including the module directory.
-	if subcommand == "plan" || subcommand == "apply" {
+	if varFileSubcommands[subcommand] {
 		varFiles, err := findMatchingFilesInTree(module, cwd, "terraform.tfvars", "terraform.tfvars.json", "*.auto.tfvars", "*.auto.tfvars.json")
 		if err != nil {
 			return fmt.Errorf("varFiles findMatchingFiles: %w", err)

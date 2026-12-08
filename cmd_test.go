@@ -37,4 +37,19 @@ func TestTerraformCommandUpdate(t *testing.T) {
 	err = cmd.Update(module, cwd)
 	is.NoErr(err)
 	is.Equal(cmd.String(), "TF_DATA_DIR=eu/dev/.terraform terraform -chdir=../.. plan -var-file=eu/eu.auto.tfvars -var-file=eu/dev/terraform.tfvars")
+
+	cmd = NewTerraformCommand("destroy")
+	err = cmd.Update(module, cwd)
+	is.NoErr(err)
+	is.Equal(cmd.String(), "TF_DATA_DIR=eu/dev/.terraform terraform -chdir=../.. destroy -var-file=eu/eu.auto.tfvars -var-file=eu/dev/terraform.tfvars")
+
+	cmd = NewTerraformCommand("state", "list")
+	err = cmd.Update(module, cwd)
+	is.NoErr(err)
+	is.Equal(cmd.String(), "TF_DATA_DIR=eu/dev/.terraform terraform -chdir=../.. state list")
+
+	cmd = NewTerraformCommand("import", "a.b", "id")
+	err = cmd.Update(module, cwd)
+	is.NoErr(err)
+	is.Equal(cmd.String(), "TF_DATA_DIR=eu/dev/.terraform terraform -chdir=../.. import a.b id -var-file=eu/eu.auto.tfvars -var-file=eu/dev/terraform.tfvars")
 }
