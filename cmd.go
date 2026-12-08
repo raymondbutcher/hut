@@ -33,9 +33,8 @@ func (cmd *terraformCommand) AddEnvironmentVariable(name, value string) {
 }
 
 func (cmd terraformCommand) Run() error {
-	c := exec.Command("terraform")
-	c.Args = cmd.args
-	c.Env = cmd.env
+	c := exec.Command("terraform", cmd.args...)
+	c.Env = append(os.Environ(), cmd.env...)
 	c.Stdin = os.Stdin
 	c.Stdout = os.Stdout
 	c.Stderr = os.Stderr
